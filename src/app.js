@@ -1,6 +1,6 @@
 import {mountClientAi,aiCallback} from './ai-client.js';
 if(aiCallback()) await new Promise(()=>{});
-import {LocalDrafts,RenderScheduler,HashBinPanel,compactShell,createShell,mountMobileTabs,createShareDialog,createQrDialog} from '../vendor/fragment-kit-v0.4.3/src/index.js';
+import {LocalDrafts,RenderScheduler,HashBinPanel,compactShell,createShell,mountMobileTabs,createShareDialog,createQrDialog,openLibrary,createLibraryPanel} from '../vendor/fragment-kit-v0.5.0/src/index.js';
 import {config,type,urlState,HashBinDocuments,HashBinStore,LZString} from './fragment-config.mjs';
 import Program from './program.js';
 Object.assign(globalThis,{HashBinDocuments,LZString});
@@ -14,7 +14,7 @@ shell.drawer.body.append(el('more-panel'));el('more-panel').querySelector('a[hre
 const errorCount=document.createElement('span');errorCount.id='error-count';document.querySelector('.statusbar').append(errorCount);document.querySelector('.mobile-tabs').remove();
 const drafts=new LocalDrafts({storage,key:'livelier:draft',serialize:value=>HashBinDocuments.serialize(value),parse:value=>HashBinDocuments.parse(value)});
 let aiHold=false,aiPrepared=null,aiVersion=-1;
-let dirty=false,navigationError=null,hashbin=null,prepared=null,qrSave=false;
+let dirty=false,navigationError=null,hashbin=null,libraryPanel=null,prepared=null,qrSave=false;
 let program=structuredClone(Examples[0].document),loading=false,ready=false,paused=true,saved=null,snapshotTimer,urlTimer,revision=0,navigationRevision=0;
 const sessionGet=()=>{try{return session?.getItem('livelier:session');}catch(_){return null;}},sessionSet=value=>{try{session?.setItem('livelier:session',value);}catch(_){}};
 let abnormal=sessionGet()==='running';
@@ -34,7 +34,7 @@ const host=new WorldHost(el('world-frame'),{onMessage:data=>{
 },onHang:()=>{status('The world stopped responding. Use More → Restart world.');el('restart').classList.add('primary');}});
 const handleError=error=>{if(error.message!=='World restarted.')status(error.message);};
 function markSession(){sessionSet(paused||document.hidden?'idle':'running');}
-function changed(){dirty=true;revision++;navigationRevision++;hashbin?.cancelLoad();navigationError=null;saved=null;urlState.cancel();clearTimeout(urlTimer);const current=revision;urlTimer=setTimeout(async()=>{try{const doc=await snapshot();if(current===revision)urlState.write(doc,{run:!paused});}catch(error){handleError(error);}},300);if(drafts.message)drafts.message.textContent='Saving draft…';}
+function changed(){dirty=true;revision++;navigationRevision++;hashbin?.cancelLoad();libraryPanel?.cancelLoad();navigationError=null;saved=null;urlState.cancel();clearTimeout(urlTimer);const current=revision;urlTimer=setTimeout(async()=>{try{const doc=await snapshot();if(current===revision)urlState.write(doc,{run:!paused});}catch(error){handleError(error);}},300);if(drafts.message)drafts.message.textContent='Saving draft…';}
 async function snapshot(){const version=revision,source=editor.getValue(),autorun=el('autorun').checked,world=ready?await host.request('snapshot'):program.livelier.world;if(version!==revision)throw Error('The world changed while taking its snapshot. Try again.');program={src:source,livelier:{kernel:1,autorun,world}};return structuredClone(program);}
 async function saveDraft(){const p=await snapshot();if(drafts.attempt(p,dirty)){dirty=false;}return p;}
 const media=matchMedia('(max-width:767px)'),codePane=document.querySelector('.editor-pane'),worldPane=document.querySelector('.world-pane'),consolePane=document.querySelector('.console-pane');
@@ -77,38 +77,49 @@ el('qr-open').onclick=async()=>{try{const p=await snapshot();shell.drawer.dialog
 el('download-open').onclick=()=>{shell.drawer.dialog.close();el('download-dialog').showModal();};for(const button of document.querySelectorAll('[data-download]'))button.onclick=async()=>{try{switch(button.dataset.download){case'json':Exports.download(HashBinDocuments.serialize(await snapshot()),'livelier.json','application/json');break;case'js':Exports.download(editor.getValue(),'main.js','text/javascript');break;case'txt':Exports.download(consoleView.export(),'console.txt');break;case'svg':Exports.download(await host.request('svg'),'world.svg','image/svg+xml');break;case'png':Exports.download(await Exports.svgToPNG(await host.request('svg')),'world.png','image/png');break;}}catch(e){handleError(e);}};
 const store=new HashBinStore({legacyStorage:storage});
 hashbin=new HashBinPanel({store,urlState,getSnapshot:()=>prepared,getFingerprint:()=>revision,container:el('more-panel'),
- onLoad:(next,cid)=>loadProgram(next,{cid,run:new URL(location.href).searchParams.get('run')!=='0'}),
+ onLoad:async(next,cid)=>{libraryPanel?.cancelLoad();if(await loadProgram(next,{cid,run:new URL(location.href).searchParams.get('run')!=='0'}))await libraryPanel?.opened(program,cid?{kind:'cid',source:cid}:{record:false});},
+ onDetached:result=>{void libraryPanel?.published(result);},
  onSaved:(cid,fingerprint,url)=>{urlState.cancel();saved={cid,fingerprint};history.replaceState(null,'',url);if(qrSave){qrSave=false;hashbin.dialog.close();qr.open(url);}}
 });
 const hashControls=document.createElement('div');hashControls.className='hashbin-controls';hashControls.append(hashbin.saveButton,el('more-panel').querySelector('label[for=hashbin-cid]'),hashbin.input,hashbin.loadButton,hashbin.status);el('more-panel').querySelector('.drawer-heading').after(hashControls);el('more-panel').querySelector('.input-row').remove();
 // Request a fresh world before each review; Publish itself remains synchronous in the kit's confirmation click.
 const review=hashbin.openSave.bind(hashbin);hashbin.openSave=async()=>{try{prepared=await snapshot();await review();}catch(error){handleError(error);}};
 hashbin.dialog.addEventListener('close',()=>{qrSave=false;});
-drafts.mount(el('more-panel'),async value=>{await loadProgram(value,{run:false});shell.drawer.dialog.close();});hashControls.append(el('resume-work'),el('draft-recovery-status'));
+// The library snapshot is synchronous: source and autorun are live, while the
+// world is the last consistent snapshot — the same data the debounced draft saves persist.
+const library=await openLibrary({config,type}).catch(error=>{status(error.message);return null;});
+if(library)libraryPanel=createLibraryPanel({library,store,urlState,getSnapshot:()=>({src:editor.getValue(),livelier:{kernel:1,autorun:el('autorun').checked,world:structuredClone(program.livelier.world)}}),getFingerprint:()=>revision,container:document.querySelector('.toolbar'),drafts,
+ onLoad:async doc=>{await loadProgram(doc,{run:false});}});
+drafts.mount(el('more-panel'),async value=>{libraryPanel?.cancelLoad();await loadProgram(value,{run:false});shell.drawer.dialog.close();void libraryPanel?.opened(value,{record:false});});hashControls.append(el('resume-work'),el('draft-recovery-status'));
 let lastNavigation=location.href;const navigate=event=>{if(event.type==='hashchange'&&event.newURL!==location.href)return;if(location.href===lastNavigation)return;lastNavigation=location.href;void openURL();};addEventListener('hashchange',navigate);addEventListener('popstate',navigate);
 // Save the world before activating an offline update; the worker waits for this click.
 el('offline-action').addEventListener('click',async evt=>{if(el('offline-action').textContent==='Update and reload'){evt.stopImmediatePropagation();try{const doc=await saveDraft();urlState.cancel();clearTimeout(urlTimer);history.replaceState(null,'',urlState.build(doc,{run:!paused}).href);const registration=await navigator.serviceWorker.getRegistration();if(registration?.waiting){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});registration.waiting.postMessage({type:'activate-update'});}}catch(e){handleError(e);}}},true);
 addEventListener('offline-before-reload',()=>drafts.attempt(program,dirty));addEventListener('pagehide',()=>sessionSet('idle'));document.addEventListener('visibilitychange',markSession);
 async function openURL(){
  aiUI?.cancel();aiHold=false;
- navigationError=null;const own=++navigationRevision;urlState.cancel();clearTimeout(urlTimer);scheduler.cancel();clearTimeout(snapshotTimer);hashbin.cancelLoad();
+ navigationError=null;const own=++navigationRevision;urlState.cancel();clearTimeout(urlTimer);scheduler.cancel();clearTimeout(snapshotTimer);hashbin.cancelLoad();libraryPanel?.cancelLoad();
  try{
-  const parsed=urlState.parse(location.href);let next=structuredClone(Examples[0].document),initialRun=!abnormal&&parsed.run!==false,cid=null;
-  if(parsed.kind==='publish'){const result=await store.published(location.hash);if(own!==navigationRevision)return;if(result?.snapshot)next=HashBinDocuments.normalize(result.snapshot);if(result?.error)el('hashbin-status').textContent=result.error;cid=result?.cid??null;}
-  else if(parsed.kind==='source')next=parsed.doc;
+  const parsed=urlState.parse(location.href);let next=structuredClone(Examples[0].document),initialRun=!abnormal&&parsed.run!==false,cid=null,libraryMeta={record:false},detached=null;
+  if(parsed.kind==='publish'){const result=await store.published(location.hash);if(own!==navigationRevision)return;
+   if(result?.snapshot)next=HashBinDocuments.normalize(result.snapshot);
+   if(result?.kind){if(result.error)el('hashbin-status').textContent=result.error;else detached=result;}
+   else{if(result?.error)el('hashbin-status').textContent=result.error;cid=result?.cid??null;libraryMeta=cid?{kind:'cid',source:cid}:{record:false};}}
+  else if(parsed.kind==='source'){next=parsed.doc;libraryMeta={kind:'link'};}
   else if(parsed.kind==='example'){const example=Examples.find(e=>e.id===parsed.id);if(!example)throw Error('Sample not found. Open the sample gallery.');next=structuredClone(example.document);}
-  else if(parsed.kind==='cid'){next=await store.load(parsed.cid);cid=parsed.cid;}
+  else if(parsed.kind==='cid'){next=await store.load(parsed.cid);cid=parsed.cid;libraryMeta={kind:'cid',source:cid};}
   if(own!==navigationRevision)return;
   // Resolving an explicit link never writes the stored work; only subsequent edits can do that.
   await saveDraft();if(own!==navigationRevision)return;drafts.opened();dirty=false;revision++;loading=true;program=HashBinDocuments.normalize(next);editor.setValue(program.src,-1);el('autorun').checked=program.livelier.autorun;
   await start(initialRun);if(own!==navigationRevision)return;
+  // The detached publish result reports after the restore so its status is not overwritten.
+  await libraryPanel?.opened(program,libraryMeta);if(detached)await libraryPanel?.published(detached);
   saved=cid?{cid,fingerprint:revision}:null;
   if(cid)history.replaceState(null,'',urlState.link(location.href,cid));else if(['example','publish'].includes(parsed.kind))history.replaceState(null,'',urlState.build(program,{run:initialRun}).href);
   if(abnormal)status('Livelier didn’t close normally, so this world opened paused.');
  }catch(error){if(own!==navigationRevision)return;navigationError=error.message;status(error.message);if(!ready)await start(false).catch(handleError);}
  finally{document.body.dataset.ready='true';}
 }
-const aiUI=await mountClientAi({config,type,urlState,container:shell.drawer.body,toolbar:document.querySelector('.toolbar'),status,prepareSnapshot:async()=>{if(loading||!ready)throw Error('Wait for the world to finish opening before asking.');scheduler.cancel();if(ready)await host.request('pause');aiPrepared=await snapshot();aiVersion=revision;status('World paused for AI review.');},getSnapshot:()=>{if(aiVersion!==revision)throw Error('World changed. Reopen Ask to capture a fresh paused snapshot.');return structuredClone(aiPrepared);},getFingerprint:()=>revision,onApply:doc=>{aiHold=true;scheduler.cancel();clearTimeout(snapshotTimer);clearTimeout(urlTimer);navigationRevision++;hashbin.cancelLoad();loading=true;program=type.normalize(doc);editor.setValue(program.src,-1);el('autorun').checked=program.livelier.autorun;revision++;dirty=true;saved=null;drafts.attempt(program,true);aiPrepared=structuredClone(program);aiVersion=revision;void start(false).then(()=>status('Change accepted — press Run.')).catch(handleError);}});
+const aiUI=await mountClientAi({config,type,urlState,container:shell.drawer.body,toolbar:document.querySelector('.toolbar'),status,prepareSnapshot:async()=>{if(loading||!ready)throw Error('Wait for the world to finish opening before asking.');scheduler.cancel();if(ready)await host.request('pause');aiPrepared=await snapshot();aiVersion=revision;status('World paused for AI review.');},getSnapshot:()=>{if(aiVersion!==revision)throw Error('World changed. Reopen Ask to capture a fresh paused snapshot.');return structuredClone(aiPrepared);},getFingerprint:()=>revision,onApply:doc=>{aiHold=true;scheduler.cancel();clearTimeout(snapshotTimer);clearTimeout(urlTimer);navigationRevision++;hashbin.cancelLoad();loading=true;program=type.normalize(doc);editor.setValue(program.src,-1);el('autorun').checked=program.livelier.autorun;revision++;dirty=true;saved=null;drafts.attempt(program,true);aiPrepared=structuredClone(program);aiVersion=revision;void libraryPanel?.opened(program,{record:false});void start(false).then(()=>status('Change accepted — press Run.')).catch(handleError);}});
 store.retireLegacyTokens().catch(()=>{});await openURL();
 // Integration hooks for reproducible tests and gallery rendering.
 globalThis.LivelierApp={host,editor,snapshot,loadProgram,run,saveDraft,hashbin,store,get ready(){return ready;},get revision(){return revision;}};
