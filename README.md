@@ -76,7 +76,7 @@ Scripts save source, not JavaScript closures. Use this, $('name'), and the [seri
 
 ## Credits and licenses
 
-The original kernel and application are MIT ([LICENSE](LICENSE)). The editor/sharing lineage comes through [PythonOnline](https://github.com/curtcox/PythonOnline) and [GraphvizOnline](https://github.com/dreampuf/GraphvizOnline); retain [LICENSE-graphvizonline](LICENSE-graphvizonline). Ace 1.4.1 retains its BSD notice in ace/LICENSE. Acorn 8.19.0 and lz-string retain MIT notices in vendor/. The QR encoder is adapted from Project Nayuki with its MIT notice in vendor/fragment-kit-v0.5.0/src/qr/encode.js. HashBin SDK v0.4.0 is vendored unmodified inside Fragment Kit; tests pin its release SRI hash. The icon is original.
+The original kernel and application are MIT ([LICENSE](LICENSE)). The editor/sharing lineage comes through [PythonOnline](https://github.com/curtcox/PythonOnline) and [GraphvizOnline](https://github.com/dreampuf/GraphvizOnline); retain [LICENSE-graphvizonline](LICENSE-graphvizonline). Ace 1.4.1 retains its BSD notice in ace/LICENSE. Acorn 8.19.0 and lz-string retain MIT notices in vendor/. The QR encoder is adapted from Project Nayuki with its MIT notice in vendor/fragment-kit-v0.7.0/src/qr/encode.js. HashBin SDK v0.6.0 (the default) and v0.4.0 are vendored unmodified inside Fragment Kit; tests pin their release SRI hashes. The icon is original.
 
 ### URLs and saved work
 
