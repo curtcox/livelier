@@ -24,7 +24,7 @@ Run npm test and npm run check. For execution, interaction, persistence, securit
 
 After updating docs, samples, or shipped assets run the relevant generators, ending with npm run offline. Keep catalog documents, examples JSON, preview SVGs, fingerprints, and Markdown/HTML guides synchronized. Tests verify SDK SRI hashes, CSP pin, offline coverage, and shell evaluation rules.
 
-Keep the Fragment Kit consumer migration on its own branch and PR. Commit and push when authorized by the task. Preserve lowercase curtcox/livelier and the canonical HashBin return URL https://livelier.hashbin.page/. GitHub Pages must use GitHub Actions.
+Commit Fragment Kit pin changes directly on `main` in small commits, and push when authorized by the task. Preserve lowercase curtcox/livelier and the canonical HashBin return URL https://livelier.hashbin.page/. GitHub Pages must use GitHub Actions.
 
 ## URL identity and draft recovery
 
