@@ -482,6 +482,8 @@ uploads `test-results/` on failure. Deployment stays a separate workflow.
 
 ## Phases
 
+Tracked in [TASKS.md](../TASKS.md), "Phases".
+
 0. **Spike (de-risk the frame).** Boot a sandboxed `srcdoc` frame from a hash-pinned bootstrap
    with the kernel source posted in. Confirm, in Chromium, Firefox and WebKit, that the inherited
    CSP with `'unsafe-eval'` compiles user code, that the frame's origin is `null` with no storage
@@ -555,6 +557,8 @@ Each phase is one or a few commits pushed to `main`, deploying as it goes.
   editing handles.
 
 ## Implementation record — 2026-10-29
+
+What is left is tracked in [TASKS.md](../TASKS.md).
 
 The v1 implementation is present: original kernel and tools, sandboxed shell, saved/scripted program
 layers, sharing and downloads, HashBin Publish/CID integration, phone interactions, 20 original
