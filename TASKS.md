@@ -36,7 +36,8 @@ From the master plan's "Phases". All were done by the implementation record of 2
 One task per declared deviation's plan (AGENTS.md, "Deviations"). When a task is done, remove
 its deviation from AGENTS.md in the same commit.
 
-- [ ] Reject unknown classes and properties visibly when loading a world, or keep this as a permanent deviation ^unknown-state needs:decide who:curt
+- [ ] Reject unknown classes and properties visibly when loading a world, or keep this as a permanent deviation ^unknown-state needs:js
   §7.2. `kernel/serializer.js` loads an unknown class as `Morph` and drops unknown properties with a warning.
+  Owner 2026-12-16 (asked in session): reject visibly: refuse to load, and name the unknown class or property
 - [ ] Generate the CSP in `index.html` and `gallery.html` from `fragment-kit.config.json` ^csp-from-config
   §3.2.1. It hard-codes `https://ai.hashbin.page` and the content hosts.
