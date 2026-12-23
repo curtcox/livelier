@@ -18,6 +18,10 @@ Shorten link uses is.gd through AllOrigins with a bounded request timeout. Failu
 
 QR offers SVG and PNG downloads, camera scanning, and uploaded, pasted or dropped images. Scanned links for this app load directly; other apps require an explicit open action. Dense codes and long links show a HashBin suggestion. A localhost QR points at your own computer and cannot usually open on a phone. A saved CID link is reused while the program still matches that save; editing the world or source creates a new document link.
 
+## Report a problem
+
+[Report a problem](problem-reports.md) from More, or beside an error, signed in or not. Nothing is sent until you have seen it and choose to send it.
+
 ## Downloads and offline
 
 Download exports livelier.json, main.js, world.svg, world.png, and console.txt. Open .json / .js restores a local file. SVG contains static shapes and text; HTMLMorph content has no active HTML in the export. PNG rasterizes the SVG through a browser image and never executes scripts in the editor.

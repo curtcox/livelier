@@ -15,7 +15,7 @@ class WorldHost {
       if(!data||typeof data!=='object'||typeof data.type!=='string')return;
       let size;try{size=JSON.stringify(data).length;}catch(_){return;}if(size>6*1024*1024)return;
       if(data.type==='pong'){this.lastBeat=Date.now();return;}
-      if(Number.isInteger(data.reply)&&this.pending.has(data.reply)){const {resolve,reject,timer}=this.pending.get(data.reply);clearTimeout(timer);this.pending.delete(data.reply);if(data.error)reject(Error(String(data.error)));else resolve(data.value);return;}
+      if(Number.isInteger(data.reply)&&this.pending.has(data.reply)){const {resolve,reject,timer}=this.pending.get(data.reply);clearTimeout(timer);this.pending.delete(data.reply);if(data.error)reject(Object.assign(Error(String(data.error)),{fromWorld:true}));else resolve(data.value);return;}
       if(['ready','changed','console','error','status','share'].includes(data.type))this.onMessage(data);
     };
     const initialized=new Promise((resolve,reject)=>{
