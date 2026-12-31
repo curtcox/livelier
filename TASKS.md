@@ -25,7 +25,8 @@ From the master plan's "Phases". All were done by the implementation record of 2
 - [x] Sharing ^sharing
 - [/] HashBin ^hashbin
   Built: SDK v0.4.0, store and panel, `#cid` auto-load, the Publish redirect. The public client ID is still empty, so saving is not enabled.
-  - [ ] Register the HashBin app with the return URL in the master plan ^hashbin-register needs:ops who:curt #external
+  - [x] Register the HashBin app with the return URL in the master plan ^hashbin-register needs:ops who:curt #external done:2026-12-31
+    Owner 2026-12-31 (asked in session): tick it. HashBin /api/publish/app confirms app_f044e0da-520a-4196-81f5-041c78f43c02 for https://livelier.hashbin.page/.
   - [ ] Fill in the client ID and enable saving ^client-id after:hashbin-register
 - [x] Mobile ^mobile
 - [x] Gallery and docs ^gallery
