@@ -1,0 +1,27 @@
+{
+  "index.html": {
+    "default-src": "'self'",
+    "script-src": "'self' 'unsafe-eval' '{worldBootstrapHash}'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data: blob: https:",
+    "font-src": "'self' data:",
+    "connect-src": "'self' https:",
+    "frame-src": "'self' {ai} about: blob:",
+    "object-src": "'none'",
+    "base-uri": "'self'",
+    "form-action": "'none'"
+  },
+  "gallery.html": {
+    "default-src": "'self'",
+    "script-src": "'self'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data: blob: https:",
+    "font-src": "'self' data:",
+    "connect-src": "'self' {content} {service} https://api.allorigins.win https://api.openai.com https://openrouter.ai https://api.anthropic.com https://generativelanguage.googleapis.com",
+    "worker-src": "'self'",
+    "frame-src": "{ai}",
+    "object-src": "'none'",
+    "base-uri": "'self'",
+    "form-action": "'none'"
+  }
+}

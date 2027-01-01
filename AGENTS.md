@@ -26,6 +26,9 @@ After updating docs, samples, or shipped assets run the relevant generators, end
 
 Commit Fragment Kit pin changes directly on `main` in small commits, and push when authorized by the task. Preserve lowercase curtcox/livelier and the canonical HashBin return URL https://livelier.hashbin.page/. GitHub Pages must use GitHub Actions.
 
+The security policies in `index.html` and `gallery.html` are generated: edit `scripts/csp.json` (or the hosts in
+`fragment-kit.config.json`), then run `node scripts/csp.mjs` before the offline manifest.
+
 ## URL identity and draft recovery
 
 Explicit program, source, example and CID URLs always load their document, independent of browser drafts. Never gate URL loading on a replacement confirmation. The bare homepage opens the default document. Preserve local drafts separately with LocalDrafts and offer Resume saved work. Opening or running a URL must not overwrite saved work; edits retain the previous draft for recovery. Keep stale-load guards and execution isolation.
@@ -84,8 +87,5 @@ this repository; rules not yet checked are listed separately. Remove an entry wh
   unsupported state instead of rejecting it: an unknown class loads as `Morph`, and unknown
   properties are dropped with only a warning (`kernel/serializer.js`). Plan: owner to decide whether
   to reject them visibly or keep this as a permanent deviation. Task: `^unknown-state`.
-- **§3.2.1** The CSP in `index.html` (and `gallery.html`) hard-codes `https://ai.hashbin.page` and the
-  content hosts, so a fork that configures other hosts in `fragment-kit.config.json` must edit HTML.
-  Plan: generate the CSP from the config. Task: `^csp-from-config`.
 
 Not yet audited: §5.3, §5.5, §6.2, §6.3, §7.1, §10.1, §11.

@@ -41,8 +41,9 @@ its deviation from AGENTS.md in the same commit.
 - [ ] Reject unknown classes and properties visibly when loading a world, or keep this as a permanent deviation ^unknown-state needs:js
   §7.2. `kernel/serializer.js` loads an unknown class as `Morph` and drops unknown properties with a warning.
   Owner 2026-12-16 (asked in session): reject visibly: refuse to load, and name the unknown class or property
-- [ ] Generate the CSP in `index.html` and `gallery.html` from `fragment-kit.config.json` ^csp-from-config
+- [x] Generate the CSP in `index.html` and `gallery.html` from `fragment-kit.config.json` ^csp-from-config done:2026-12-31
   §3.2.1. It hard-codes `https://ai.hashbin.page` and the content hosts.
+  Done 2026-12-31: scripts/csp.mjs writes both policies from scripts/csp.json and the hosts in fragment-kit.config.json; `npm run check` refuses a stale page. gallery.html had no policy and now has one.
 
 ## Diagnostics
 
